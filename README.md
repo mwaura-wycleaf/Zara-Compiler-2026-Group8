@@ -7,10 +7,10 @@ Project: Compiler for the Zara programming language
 
 | # | Name | Reg. No. | Role | Responsibilities |
 |---|------|----------|------|------------------|
-| 1 | | | Group Leader | Symbol table, semantic analysis, error handling, repo admin, technical report |
-| 2 | | | Member | Lexer, recursive descent parser, OO features |
-| 3 | | | Member | Bottom-up parser, syntax-directed translation, three-address code |
-| 4 | | | Member | Optimization, machine code generation, video, contribution report |
+| 1 | Wycliff Ng'ang'a Mwaura| C026-01-0745/2024| Group Leader | Symbol table, semantic analysis, error handling, repo admin, technical report |
+| 2 | Masaku John Wambua | C026-01-0775/2024 | Member | Lexer, recursive descent parser, OO features |
+| 3 | Elisha Muthomi Kirianki| C026-01-0789/2024 | Member | Bottom-up parser, syntax-directed translation, three-address code |
+| 4 | Chris Muchemi Mwangi| C026-01-0779/2024 | Member | Optimization, machine code generation, video, contribution report |
 
 ## Supported Zara Features
 - Types: Integer, Float, String, Array, Stack
