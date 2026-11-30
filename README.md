@@ -62,10 +62,25 @@ Project: Compiler for the Zara programming language
 | `.gitignore` | Stops Python cache and editor files from being committed |
 
 ## Setup
-(Add install steps here)
+1. Install Python 3.11 or newer and Git.
+2. Clone the repo: git clone <repo-url> then cd Zara-Compiler-2026-GroupX
+3. Install tools: pip install pytest
+
+## How to Run
+- Compile a Zara program: python src/main.py samples/week1.zara
+- Run all tests: pytest tests/
 
 ## How to Run
 (Add the command to compile a .zara file here)
 
+## Team Workflow (read before you commit)
+1. *Never commit straight to main.* Create your own branch, for example feature/week2-lexer.
+2. *Commit small and often*, with clear messages such as Add regex for identifiers. Every member must have visible commits.
+3. *Open a Pull Request* when your work is ready. At least one other member reviews it before the leader merges.
+4. *Only edit your own files* (see the file table). Ask the owner if you need a change in someone else's file.
+5. *Pull before you start work:* git pull origin main
+6. *Weekly update:* by the end of each week, add docs/progress/week-XX.md and a line in docs/contributions.md.
+7. *Test your phase* with at least one valid and one invalid Zara program before opening a PR.
+8. *Write your own section* of the technical report as you finish each phase, not at the end.
 ## Links
 - Video: (YouTube link)
