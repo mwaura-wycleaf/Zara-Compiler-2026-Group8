@@ -70,9 +70,6 @@ Project: Compiler for the Zara programming language
 - Compile a Zara program: python src/main.py samples/week1.zara
 - Run all tests: pytest tests/
 
-## How to Run
-(Add the command to compile a .zara file here)
-
 ## Team Workflow (read before you commit)
 1. *Never commit straight to main.* Create your own branch, for example feature/week2-lexer.
 2. *Commit small and often*, with clear messages such as Add regex for identifiers. Every member must have visible commits.
