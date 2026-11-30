@@ -1,4 +1,4 @@
-# Zara Compiler: Group X (2026)
+# Zara Compiler: Group 8 (2026)
 
 Course: CCS 3207 Compiler Construction
 Project: Compiler for the Zara programming language
