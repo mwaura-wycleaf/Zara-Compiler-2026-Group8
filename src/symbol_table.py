@@ -26,3 +26,10 @@ class SymbolTable:
             raise KeyError(f"Symbol '{name}' does not exist")
 
         return self.symbols[name]
+
+    def update(self, name, value):
+        if name not in self.symbols:
+            raise KeyError(f"Symbol '{name}' does not exist")
+
+        self.symbols[name]["value"] = value
+ 
