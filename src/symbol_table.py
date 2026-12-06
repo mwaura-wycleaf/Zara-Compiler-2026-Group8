@@ -18,4 +18,5 @@ class SymbolTable:
             "value": value
         }
         
-   
+    def search(self, name):
+        return name in self.symbols
