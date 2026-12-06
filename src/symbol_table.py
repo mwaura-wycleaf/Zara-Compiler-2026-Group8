@@ -3,3 +3,19 @@
 class SymbolTable:
     def __init__(self):
         self.symbols = {}
+        
+    def add(self, name, data_type, value=None):
+        valid_types = {"Integer", "Float", "String", "Array", "Stack"}
+        
+        if data_type not in valid_types:
+            raise ValueError(f"Invalid data type: {data_type}")
+        
+        if name in self.symbols:
+            raise ValueError(f"Symbol '{name}' already exists")
+
+        self.symbols[name] = {
+            "type": data_type,
+            "value": value
+        }
+        
+   
