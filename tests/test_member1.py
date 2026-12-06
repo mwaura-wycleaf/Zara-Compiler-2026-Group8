@@ -33,5 +33,18 @@ class TestSymbolTable(unittest.TestCase):
 
     def test_search_missing_symbol(self):
         self.assertFalse(self.table.search("salary"))
+        
+    def test_retrieve_existing_symbol(self):
+        self.table.add("age", "Integer", 21)
+
+        result = self.table.retrieve("age")
+
+        self.assertEqual(result, {"type": "Integer", "value": 21})
+
+    def test_retrieve_missing_symbol(self):
+        with self.assertRaises(KeyError):
+            
+         self.table.retrieve("salary")
+            
 if __name__ == "__main__":
     unittest.main()

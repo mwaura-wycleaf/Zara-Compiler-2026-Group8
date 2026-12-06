@@ -20,3 +20,9 @@ class SymbolTable:
         
     def search(self, name):
         return name in self.symbols
+    
+    def retrieve(self, name):
+        if name not in self.symbols:
+            raise KeyError(f"Symbol '{name}' does not exist")
+
+        return self.symbols[name]
