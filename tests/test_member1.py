@@ -1,1 +1,31 @@
 # Tests for Member 1's phases
+import unittest
+from src.symbol_table import SymbolTable
+
+
+class TestSymbolTable(unittest.TestCase):
+
+    def setUp(self):
+        self.table = SymbolTable()
+
+    def test_add_valid_symbol(self):
+        self.table.add("age", "Integer", 21)
+
+        self.assertEqual(
+            self.table.symbols["age"],
+            {"type": "Integer", "value": 21}
+        )
+
+    def test_add_invalid_data_type(self):
+        with self.assertRaises(ValueError):
+            self.table.add("active", "Boolean", True)
+
+    def test_add_duplicate_symbol(self):
+        self.table.add("age", "Integer", 21)
+
+        with self.assertRaises(ValueError):
+            self.table.add("age", "Integer", 25)
+
+
+if __name__ == "__main__":
+    unittest.main()
