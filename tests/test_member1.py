@@ -59,5 +59,13 @@ class TestSymbolTable(unittest.TestCase):
         with self.assertRaises(KeyError):
             self.table.update("salary", 50000)
             
+    def test_add_all_supported_data_types(self):
+        self.table.add("age", "Integer", 21)
+        self.table.add("price", "Float", 99.5)
+        self.table.add("name", "String", "Wycliff")
+        self.table.add("marks", "Array", [70, 80, 90])
+        self.table.add("history", "Stack", [])
+
+        self.assertEqual(len(self.table.symbols), 5)
 if __name__ == "__main__":
     unittest.main()
