@@ -1,1 +1,21 @@
 // Week 1 sample: variable declarations and subprograms (Member 1)
+
+// Integer variable
+Integer age = 21;
+
+// Float variable
+Float price = 99.5;
+
+// String variable
+String name = "Wycliff";
+
+// Array variable
+Array marks = [70, 80, 90];
+
+// Stack variable
+Stack history = [];
+
+// Function declaration
+function displayDetails(String studentName) {
+    String message = "Student details";
+}
