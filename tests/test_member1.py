@@ -40,11 +40,10 @@ class TestSymbolTable(unittest.TestCase):
         result = self.table.retrieve("age")
 
         self.assertEqual(result, {"type": "Integer", "value": 21})
-
+    
     def test_retrieve_missing_symbol(self):
         with self.assertRaises(KeyError):
-            
-         self.table.retrieve("salary")
+            self.table.retrieve("salary")
          
     def test_update_existing_symbol(self):
         self.table.add("age", "Integer", 21)

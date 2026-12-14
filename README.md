@@ -104,7 +104,7 @@ function greet(String name) {
 
 1. Install Python 3.11 or newer and Git.
 2. Clone the repo: git clone <repo-url> then cd Zara-Compiler-2026-Group8
-3. Install tools: pip install pytestq
+3. Install tools: pip install pytest
 
 ## How to Run
 
