@@ -211,22 +211,22 @@ unary               = ("!" | "-") unary
 
 
 primary             = number
+                    | string
+                    | boolean
+                    | functionCall
+                    | identifier
+                    | "(" expression ")"
+                    | arrayLiteral ;
 
-&#x20;                   | string
+functionCall        = identifier "(" [ arguments ] ")" ;
 
-&#x20;                   | boolean
+arguments           = expression { "," expression } ;
 
-&#x20;                   | identifier
+number              = integerLiteral | floatLiteral ;
 
-&#x20;                   | "(" expression ")"
+string              = stringLiteral ;
 
-&#x20;                   | arrayLiteral ;
+boolean             = "true" | "false" ;
 
-
-
-arrayLiteral        = "\[" \[ expression
-
-&#x20;                     { "," expression } ] "]" ;
-
-
-
+arrayLiteral        = "[" [ expression
+                    { "," expression } ] "]" ;

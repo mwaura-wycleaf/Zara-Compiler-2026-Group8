@@ -1,0 +1,25 @@
+
+Integer age = 20;
+Integer total = 10 + 5 * 2;
+String name = "Elisha";
+Boolean active = true;
+Array marks = [70, 80, 90];
+
+function calculate(Integer a, Integer b) {
+    Integer result = a + b;
+    return result;
+}
+
+if (age >= 18) {
+    age = age + 1;
+} else {
+    age = 18;
+}
+
+for (Integer i = 0; i < 5; i = i + 1) {
+    total = total + i;
+}
+
+do {
+    age = age - 1;
+} while (age > 18);
