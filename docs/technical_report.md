@@ -145,3 +145,84 @@ The Week 3 implementation successfully establishes the lexical analysis, AST rep
 
 
 The lexer and parser passed all 20 automated tests. The implementation provides a foundation for subsequent compiler phases, including syntax-directed translation and intermediate code generation.
+
+# Technical Report – Week 4
+
+## 7. Introduction
+
+This section presents the implementation of the bottom-up parser for the Zara programming language.
+
+The objective was to implement an SLR(1) parser capable of recognizing valid Zara programs using LR parsing techniques.
+
+## 8. SLR(1) Parser Implementation
+
+The parser was implemented in `src/bottom_up_parser.py`.
+
+It uses the SLR(1) parsing technique, which combines LR(0) item sets with FOLLOW sets to construct parsing tables.
+
+The implementation includes:
+
+- Grammar production definitions.
+- FIRST set calculation.
+- FOLLOW set calculation.
+- LR(0) closure and GOTO operations.
+- Canonical LR(0) item set generation.
+- ACTION and GOTO parsing table construction.
+- Shift and reduce operations.
+- Syntax-error detection and reporting.
+
+The parser also supports empty programs through an empty declaration list.
+
+## 9. Supported Language Constructs
+
+The bottom-up parser supports:
+
+- Integer, Float, String, and Boolean declarations.
+- Array declarations and array literals.
+- Arithmetic expressions and operator precedence.
+- Logical and comparison expressions.
+- Unary expressions.
+- Variable assignments.
+- Function declarations and function calls.
+- Function parameters and return statements.
+- If-else statements.
+- For loops.
+- Do-while loops.
+- Nested blocks.
+- Empty programs and empty blocks.
+
+The parser produces a concrete parse tree represented using `ParseNode` objects.
+
+## 10. Testing and Results
+
+Testing was performed using the following commands:
+
+`python -m pytest -v`
+
+`python compare_parsers.py`
+
+`python test_week4_extra.py`
+
+The results were:
+
+| Test category | Result |
+|---|---:|
+| Full project test suite | 47 passed |
+| Recursive and bottom-up parser comparison | 7 passed |
+| Additional Week 4 tests | 14 passed |
+
+All tests completed successfully.
+
+The comparison tests confirmed that both parsing approaches accepted the tested valid Zara programs. Additional tests verified support for Boolean declarations, logical operators, nested function calls, empty functions, and different for-loop configurations.
+
+Invalid syntax was also tested to verify that the parser rejects malformed expressions and declarations.
+
+## 11. Conclusion
+
+The Week 4 implementation successfully introduces an SLR(1) bottom-up parser into the Zara compiler project.
+
+The parser constructs LR(0) states, generates ACTION and GOTO tables, and performs shift/reduce parsing to recognize Zara programs.
+
+All 47 project tests, 7 parser comparison tests, and 14 additional tests passed successfully.
+
+This implementation provides the bottom-up parsing component needed for subsequent compiler development stages.
