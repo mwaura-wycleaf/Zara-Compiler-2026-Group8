@@ -226,3 +226,68 @@ The parser constructs LR(0) states, generates ACTION and GOTO tables, and perfor
 All 47 project tests, 7 parser comparison tests, and 14 additional tests passed successfully.
 
 This implementation provides the bottom-up parsing component needed for subsequent compiler development stages.
+# Technical Report - Week 7
+
+## 12. Introduction
+
+This section presents the implementation of the Three-Address Code (TAC) generator for the Zara programming language.
+
+The objective was to convert the intermediate instructions produced by the Week 6 Syntax-Directed Translation (SDT) phase into a linear sequence of three-address code instructions.
+
+## 13. TAC Generator Implementation
+
+The TAC generator was implemented in `src/tac_generator.py`.
+
+The implementation includes:
+
+- TACInstruction, representing individual three-address code instructions.
+- TACResult, storing generated instructions and generation statistics.
+- TACGenerator, responsible for translating SDT instructions into TAC.
+- Temporary variable tracking.
+- Label generation for control-flow management.
+- A convenience `generate()` function.
+
+The generator supports:
+
+- Arithmetic and unary expressions.
+- Variable declarations and assignments.
+- Array construction.
+- Function declarations and function calls.
+- Parameter passing and return statements.
+- If-else conditional statements.
+- For loops.
+- Do-while loops.
+
+The generated instructions can be displayed as strings or retrieved as a list using the result interface.
+
+## 14. Testing and Results
+
+Week 7 tests were implemented in `tests/test_member7.py`.
+
+Testing covered arithmetic expressions, declarations, assignments, floating-point expressions, unary expressions, arrays, function calls, function declarations, conditional statements, loops, return statements, and invalid input.
+
+The following commands were used:
+
+`python -m pytest tests/test_member7.py -v`
+
+`python -m pytest -v`
+
+`python -m py_compile src/tac_generator.py`
+
+Results:
+
+| Test category | Result |
+|---|---:|
+| Week 7 tests | 14 passed |
+| Complete project test suite | 107 passed |
+| Python syntax check | Passed |
+
+All 107 project tests passed successfully.
+
+## 15. Conclusion
+
+The Week 7 implementation successfully introduces three-address code generation into the Zara compiler.
+
+It translates the intermediate instructions produced by the SDT phase into a linear representation suitable for subsequent compiler stages.
+
+The implementation passed all 14 dedicated Week 7 tests and all 107 tests in the complete project test suite.
