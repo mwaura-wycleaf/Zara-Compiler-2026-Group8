@@ -197,14 +197,176 @@ class Optimizer:
 
         return list(reversed(optimized))
 
+    @staticmethod
+    def _find_loops(instructions: list) -> list:
+        """Find loops using backward goto instructions."""
+        label_positions = {}
+
+        for index, instruction in enumerate(instructions):
+            if instruction.operation == "label":
+                label_positions[instruction.result] = index
+
+        loops = []
+
+        for end_index, instruction in enumerate(instructions):
+            if instruction.operation != "goto":
+                continue
+
+            start_index = label_positions.get(instruction.result)
+
+            if start_index is not None and start_index < end_index:
+                loops.append((start_index, end_index))
+
+        # Process inner loops before outer loops.
+        loops.sort(key=lambda loop: loop[1] - loop[0])
+
+        return loops
+
+    @staticmethod
+    def _loop_invariants(instructions: list, start: int, end: int) -> list:
+        """Identify safe, loop-invariant binary and unary computations."""
+
+        loop_instructions = instructions[start + 1:end]
+
+        modified_variables = set()
+
+        # Identify variables assigned inside the loop.
+        for instruction in loop_instructions:
+            if instruction.operation in {"assign", "binary", "unary"}:
+                if instruction.result is not None:
+                    modified_variables.add(instruction.result)
+
+        invariant_variables = set()
+        invariant_instructions = []
+
+        safe_binary_operators = {
+            "+", "-", "*", "==", "!=", "<", "<=", ">", ">="
+        }
+
+        safe_unary_operators = {"-", "+", "!"}
+
+        for instruction in loop_instructions:
+            if instruction.operation == "binary":
+                operator_symbol, right = instruction.arg2
+                left = instruction.arg1
+
+                if operator_symbol not in safe_binary_operators:
+                    continue
+
+                operands = [left, right]
+
+            elif instruction.operation == "unary":
+                operator_symbol = instruction.arg1
+                operand = instruction.arg2
+
+                if operator_symbol not in safe_unary_operators:
+                    continue
+
+                operands = [operand]
+
+            else:
+                continue
+
+            # A value is invariant if it is not modified in the loop,
+            # or it was produced by an earlier invariant calculation.
+            if all(
+                not isinstance(value, str)
+                or value not in modified_variables
+                or value in invariant_variables
+                for value in operands
+            ):
+                invariant_variables.add(instruction.result)
+                invariant_instructions.append(instruction)
+
+        return invariant_instructions
+
+    @staticmethod
+    def _loop_invariant_code_motion(instructions: list) -> list:
+        """Move safe loop-invariant computations before their loops."""
+
+        optimized = list(instructions)
+        loops = Optimizer._find_loops(optimized)
+
+        # Process loops from the end to reduce index-shift problems.
+        loops.sort(key=lambda loop: loop[0], reverse=True)
+
+        for start, end in loops:
+            invariants = Optimizer._loop_invariants(
+                optimized, start, end
+            )
+
+            if not invariants:
+                continue
+
+            # Remove invariant instructions from inside the loop.
+            for invariant in invariants:
+                optimized.remove(invariant)
+
+            # Insert them immediately before the loop label.
+            optimized[start:start] = invariants
+
+        return optimized
+
+    @staticmethod
+    def _loop_invariant_code_motion(instructions: list) -> list:
+        """Move safe loop-invariant calculations before their loops."""
+
+        optimized = list(instructions)
+
+        while True:
+            loops = Optimizer._find_loops(optimized)
+            moved = False
+
+            for start, end in loops:
+                invariants = Optimizer._loop_invariants(
+                    optimized, start, end
+                )
+
+                if not invariants:
+                    continue
+
+                invariant_ids = {id(instruction) for instruction in invariants}
+
+                # Keep invariant calculations in their original order.
+                hoisted = [
+                    instruction
+                    for instruction in optimized[start + 1:end]
+                    if id(instruction) in invariant_ids
+                ]
+
+                remaining = [
+                    instruction
+                    for instruction in optimized[start + 1:end]
+                    if id(instruction) not in invariant_ids
+                ]
+
+                # Place invariant calculations immediately before the loop.
+                optimized = (
+                    optimized[:start]
+                    + hoisted
+                    + [optimized[start]]
+                    + remaining
+                    + [optimized[end]]
+                    + optimized[end + 1:]
+                )
+
+                moved = True
+                break
+
+            if not moved:
+                break
+
+        return optimized
 
     @staticmethod
     def _run_passes(instructions: list) -> list:
-        """Run the available optimization passes."""
-        optimized = Optimizer._constant_folding(instructions)
-        optimized = Optimizer._dead_code_elimination(optimized)
-        return optimized
+        """Run all available optimization passes."""
 
+        optimized = Optimizer._loop_invariant_code_motion(instructions)
+        optimized = Optimizer._constant_folding(optimized)
+        optimized = Optimizer._dead_code_elimination(optimized)
+
+        return optimized
 
 def optimize(tac_result: Any) -> Any:
     """Convenience function for optimizing TAC."""

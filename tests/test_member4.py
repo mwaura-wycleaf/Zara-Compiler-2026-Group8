@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from src.optimizer import optimize
+from src.optimizer import optimize, Optimizer
 
 
 @dataclass
@@ -99,3 +99,157 @@ def test_dead_code_elimination_preserves_used_assignment():
     assert result[0].operation == "assign"
     assert result[0].result == "t1"
     assert result[1].operation == "print"
+def test_loop_invariants_detect_constant_expression():
+    instructions = [
+        MockInstruction("label", "L1"),
+        MockInstruction("binary", "t1", 5, ("+", 3)),
+        MockInstruction("binary", "t2", "i", ("*", 2)),
+        MockInstruction("assign", "i", "t3"),
+        MockInstruction("goto", "L1"),
+    ]
+
+    result = Optimizer._loop_invariants(instructions, 0, 4)
+
+    assert len(result) == 1
+    assert result[0].result == "t1"
+
+
+def test_loop_invariants_detect_dependent_expressions():
+    instructions = [
+        MockInstruction("label", "L1"),
+        MockInstruction("binary", "t1", 5, ("+", 3)),
+        MockInstruction("binary", "t2", "t1", ("*", 4)),
+        MockInstruction("goto", "L1"),
+    ]
+
+    result = Optimizer._loop_invariants(instructions, 0, 3)
+
+    assert len(result) == 2
+    assert result[0].result == "t1"
+    assert result[1].result == "t2"
+
+
+def test_loop_invariants_reject_changing_dependencies():
+    instructions = [
+        MockInstruction("label", "L1"),
+        MockInstruction("binary", "t1", "i", ("+", 1)),
+        MockInstruction("binary", "t2", "t1", ("*", 4)),
+        MockInstruction("assign", "i", "t1"),
+        MockInstruction("goto", "L1"),
+    ]
+
+    result = Optimizer._loop_invariants(instructions, 0, 4)
+
+    assert len(result) == 0
+def test_find_loops_detects_backward_jump():
+    instructions = [
+        MockInstruction("assign", "i", 0),
+        MockInstruction("label", "L1"),
+        MockInstruction("binary", "t1", "i", ("+", 1)),
+        MockInstruction("assign", "i", "t1"),
+        MockInstruction("goto", "L1"),
+        MockInstruction("label", "L2"),
+    ]
+
+    result = Optimizer._find_loops(instructions)
+
+    assert result == [(1, 4)]
+def test_loop_invariant_code_motion_moves_invariant_outside_loop():
+    instructions = [
+        MockInstruction("assign", "i", 0),
+        MockInstruction("label", "L1"),
+        MockInstruction("binary", "t1", 5, ("+", 3)),
+        MockInstruction("binary", "t2", "i", ("*", 2)),
+        MockInstruction("assign", "i", "t2"),
+        MockInstruction("goto", "L1"),
+        MockInstruction("label", "L2"),
+    ]
+
+    result = Optimizer._loop_invariant_code_motion(instructions)
+
+    label_index = next(
+        index for index, instruction in enumerate(result)
+        if instruction.operation == "label"
+        and instruction.result == "L1"
+    )
+
+    t1_index = next(
+        index for index, instruction in enumerate(result)
+        if instruction.result == "t1"
+    )
+
+    t2_index = next(
+        index for index, instruction in enumerate(result)
+        if instruction.result == "t2"
+    )
+
+    assert t1_index < label_index
+    assert t2_index > label_index
+
+
+def test_loop_invariant_code_motion_moves_dependent_invariants():
+    instructions = [
+        MockInstruction("assign", "i", 0),
+        MockInstruction("label", "L1"),
+        MockInstruction("binary", "t1", 5, ("+", 3)),
+        MockInstruction("binary", "t2", "t1", ("*", 4)),
+        MockInstruction("binary", "t3", "i", ("+", 1)),
+        MockInstruction("assign", "i", "t3"),
+        MockInstruction("goto", "L1"),
+        MockInstruction("label", "L2"),
+    ]
+
+    result = Optimizer._loop_invariant_code_motion(instructions)
+
+    label_index = next(
+        index for index, instruction in enumerate(result)
+        if instruction.operation == "label"
+        and instruction.result == "L1"
+    )
+
+    t1_index = next(
+        index for index, instruction in enumerate(result)
+        if instruction.result == "t1"
+    )
+
+    t2_index = next(
+        index for index, instruction in enumerate(result)
+        if instruction.result == "t2"
+    )
+
+    t3_index = next(
+        index for index, instruction in enumerate(result)
+        if instruction.result == "t3"
+    )
+
+    assert t1_index < label_index
+    assert t2_index < label_index
+    assert t1_index < t2_index
+    assert t3_index > label_index
+
+def test_optimizer_pipeline_runs_loop_invariant_code_motion():
+    instructions = [
+        MockInstruction("assign", "i", 0),
+        MockInstruction("label", "L1"),
+        MockInstruction("binary", "t1", 5, ("+", 3)),
+        MockInstruction("binary", "t2", "i", ("*", 2)),
+        MockInstruction("assign", "i", "t2"),
+        MockInstruction("goto", "L1"),
+        MockInstruction("label", "L2"),
+        MockInstruction("print", arg1="t1"),
+    ]
+
+    result = optimize(instructions)
+
+    label_index = next(
+        index for index, instruction in enumerate(result)
+        if instruction.operation == "label"
+        and instruction.result == "L1"
+    )
+
+    t1_index = next(
+        index for index, instruction in enumerate(result)
+        if instruction.result == "t1"
+    )
+
+    assert t1_index < label_index
