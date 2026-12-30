@@ -90,6 +90,18 @@ class Optimizer:
             operation = instruction.operation
             result = instruction.result
 
+            # Prevent constant values from being propagated across control-flow boundaries.
+            if operation in {
+                "label",
+                "goto",
+                "if_false",
+                "if_true",
+                "return",
+                "function",
+                "end_function",
+            }:
+                constants.clear()
+
             if operation == "assign":
                 value = instruction.arg1
 
@@ -151,25 +163,58 @@ class Optimizer:
 
         return optimized
 
+
     @staticmethod
     def _dead_code_elimination(instructions: list) -> list:
-        """Remove unused assignments and other pure computations."""
+        """Remove unused temporary assignments and pure computations."""
 
         live_variables = set()
         optimized = []
 
         pure_operations = {"assign", "binary", "unary"}
 
+        def is_temporary(value):
+            return (
+                isinstance(value, str)
+                and value.startswith("t")
+                and value[1:].isdigit()
+            )
+
         for instruction in reversed(instructions):
             operation = instruction.operation
             result = instruction.result
 
             if operation in pure_operations:
-                if result is not None and result not in live_variables:
+
+                # Always preserve assignments to program variables.
+                if not is_temporary(result):
+                    if result is not None:
+                        live_variables.discard(result)
+
+                    if operation == "assign":
+                        operands = [instruction.arg1]
+
+                    elif operation == "binary":
+                        operands = [
+                            instruction.arg1,
+                            instruction.arg2[1],
+                        ]
+
+                    else:
+                        operands = [instruction.arg2]
+
+                    for operand in operands:
+                        if isinstance(operand, str):
+                            live_variables.add(operand)
+
+                    optimized.append(instruction)
                     continue
 
-                if result is not None:
-                    live_variables.discard(result)
+                # Remove unused temporary calculations.
+                if result not in live_variables:
+                    continue
+
+                live_variables.discard(result)
 
                 if operation == "assign":
                     operands = [instruction.arg1]
@@ -188,7 +233,7 @@ class Optimizer:
                         live_variables.add(operand)
 
             else:
-                # Preserve unknown operations and possible side effects.
+                # Preserve control flow and possible side effects.
                 for operand in (instruction.arg1, instruction.arg2):
                     if isinstance(operand, str):
                         live_variables.add(operand)

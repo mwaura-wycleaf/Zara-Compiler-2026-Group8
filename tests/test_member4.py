@@ -253,3 +253,42 @@ def test_optimizer_pipeline_runs_loop_invariant_code_motion():
     )
 
     assert t1_index < label_index
+def test_constant_folding_respects_loop_boundaries():
+    instructions = [
+        MockInstruction("assign", "i", 0),
+        MockInstruction("label", "L1"),
+        MockInstruction("binary", "t1", "i", ("<", 10)),
+        MockInstruction("assign", "i", 5),
+        MockInstruction("goto", "L1"),
+    ]
+
+    result = Optimizer._constant_folding(instructions)
+
+    condition = next(
+        instruction for instruction in result
+        if instruction.result == "t1"
+    )
+
+    assert condition.operation == "binary"
+
+
+def test_dead_code_elimination_preserves_loop_variable_updates():
+    instructions = [
+        MockInstruction("label", "L1"),
+        MockInstruction("binary", "t1", "i", ("+", 1)),
+        MockInstruction("assign", "i", "t1"),
+        MockInstruction("goto", "L1"),
+    ]
+
+    result = Optimizer._dead_code_elimination(instructions)
+
+    update = next(
+        (
+            instruction for instruction in result
+            if instruction.operation == "assign"
+            and instruction.result == "i"
+        ),
+        None,
+    )
+
+    assert update is not None
