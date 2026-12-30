@@ -64,3 +64,20 @@ The complete project test suite was also executed successfully.
 - `src/optimizer.py` – optimization implementation.
 - `tests/test_member4.py` – unit tests for Member 4's optimization phase.
 - `docs
+## Week 8: Final Optimizer Validation
+
+The Week 8 optimizer underwent additional regression and integration testing to verify correctness around loops and control flow.
+
+### Regression Fixes
+- Constant folding now clears tracked constants at control-flow boundaries to prevent incorrect propagation into loops.
+- Dead code elimination conservatively preserves assignments to program variables, ensuring loop-variable updates are not removed.
+
+### Testing Results
+- All 16 Member 4 optimizer tests passed.
+- The full project test suite passed.
+- Integration testing with the actual Week 7 TAC generator passed.
+
+### Integration Verification
+A `for` loop was parsed, translated into three-address code, and passed through the optimizer. The optimized output preserved the loop condition, body, variable update, and backward jump.
+
+**Conclusion:** The optimizer preserves the tested loop semantics and is compatible with the Week 7 TAC generator.
