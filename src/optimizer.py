@@ -2,9 +2,12 @@
 """Week 8 optimization framework for Zara three-address code (TAC)."""
 
 from typing import Any
+import operator
+
 
 class OptimizationError(ValueError):
     """Raised when the supplied TAC input is not in a supported format."""
+
 
 class Optimizer:
     """Apply optimization passes to a TAC instruction sequence."""
@@ -54,9 +57,105 @@ class Optimizer:
         return list(instructions), is_result
 
     @staticmethod
+    def _constant_folding(instructions: list) -> list:
+        """Evaluate operations with constant operands."""
+
+        binary_operators = {
+            "+": operator.add,
+            "-": operator.sub,
+            "*": operator.mul,
+            "/": operator.truediv,
+            "%": operator.mod,
+            "**": operator.pow,
+            "==": operator.eq,
+            "!=": operator.ne,
+            "<": operator.lt,
+            "<=": operator.le,
+            ">": operator.gt,
+            ">=": operator.ge,
+            "and": lambda a, b: a and b,
+            "or": lambda a, b: a or b,
+        }
+
+        unary_operators = {
+            "-": operator.neg,
+            "+": operator.pos,
+            "!": operator.not_,
+        }
+
+        constants = {}
+        optimized = []
+
+        for instruction in instructions:
+            operation = instruction.operation
+            result = instruction.result
+
+            if operation == "assign":
+                value = instruction.arg1
+
+                if isinstance(value, (int, float, bool)):
+                    constants[result] = value
+                else:
+                    constants.pop(result, None)
+
+                optimized.append(instruction)
+                continue
+
+            if operation == "binary":
+                operator_symbol, right = instruction.arg2
+                left = instruction.arg1
+
+                left = constants.get(left, left)
+                right = constants.get(right, right)
+
+                if (
+                    isinstance(left, (int, float, bool))
+                    and isinstance(right, (int, float, bool))
+                    and operator_symbol in binary_operators
+                ):
+                    try:
+                        value = binary_operators[operator_symbol](left, right)
+                        instruction = type(instruction)(
+                            "assign",
+                            result=result,
+                            arg1=value,
+                        )
+                        constants[result] = value
+                    except (ArithmeticError, TypeError, ValueError):
+                        constants.pop(result, None)
+                else:
+                    constants.pop(result, None)
+
+            elif operation == "unary":
+                operator_symbol = instruction.arg1
+                operand = constants.get(instruction.arg2, instruction.arg2)
+
+                if (
+                    isinstance(operand, (int, float, bool))
+                    and operator_symbol in unary_operators
+                ):
+                    try:
+                        value = unary_operators[operator_symbol](operand)
+                        instruction = type(instruction)(
+                            "assign",
+                            result=result,
+                            arg1=value,
+                        )
+                        constants[result] = value
+                    except (ArithmeticError, TypeError, ValueError):
+                        constants.pop(result, None)
+                else:
+                    constants.pop(result, None)
+
+            optimized.append(instruction)
+
+        return optimized
+
+    @staticmethod
     def _run_passes(instructions: list) -> list:
-        """Optimization pipeline; optimization passes will be added here."""
-        return instructions
+        """Run the available optimization passes."""
+        return Optimizer._constant_folding(instructions)
+
 
 def optimize(tac_result: Any) -> Any:
     """Convenience function for optimizing TAC."""
