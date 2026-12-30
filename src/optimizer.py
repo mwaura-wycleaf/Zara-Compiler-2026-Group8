@@ -282,33 +282,6 @@ class Optimizer:
 
     @staticmethod
     def _loop_invariant_code_motion(instructions: list) -> list:
-        """Move safe loop-invariant computations before their loops."""
-
-        optimized = list(instructions)
-        loops = Optimizer._find_loops(optimized)
-
-        # Process loops from the end to reduce index-shift problems.
-        loops.sort(key=lambda loop: loop[0], reverse=True)
-
-        for start, end in loops:
-            invariants = Optimizer._loop_invariants(
-                optimized, start, end
-            )
-
-            if not invariants:
-                continue
-
-            # Remove invariant instructions from inside the loop.
-            for invariant in invariants:
-                optimized.remove(invariant)
-
-            # Insert them immediately before the loop label.
-            optimized[start:start] = invariants
-
-        return optimized
-
-    @staticmethod
-    def _loop_invariant_code_motion(instructions: list) -> list:
         """Move safe loop-invariant calculations before their loops."""
 
         optimized = list(instructions)
