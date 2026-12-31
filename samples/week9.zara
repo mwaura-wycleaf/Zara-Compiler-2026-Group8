@@ -1,0 +1,26 @@
+// Class hierarchy: Animal <- Dog <- Puppy
+class Animal {
+    int legs;
+    string name;
+    int speak(int times) { return times * 2; }
+    int describe() { return legs; }
+}
+
+class Dog extends Animal {
+    int speak(int times) { return times * 3; }    // overrides Animal.speak
+    int bark() { return legs + 1; }
+}
+
+class Puppy extends Dog {
+    int age;
+    int play() { return age + bark(); }
+}
+
+void main() {
+    Animal a = new Dog();     // a Dog is an Animal
+    Dog d = new Dog();
+    Puppy p = new Puppy();
+    int x = a.speak(2);       // runs Dog.speak
+    int y = p.describe();     // inherited from Animal
+    int z = p.bark();         // inherited from Dog
+}
