@@ -1,0 +1,8 @@
+class A extends B { int f() { return 1; } }
+class B extends A { }
+class C extends Missing { }
+class D { int x; int x; }
+class E { Ghost g; }
+class Animal { int speak(int t) { return t; } }
+class Cat extends Animal { float speak(int t) { return 1.5; } }
+class Animal { }

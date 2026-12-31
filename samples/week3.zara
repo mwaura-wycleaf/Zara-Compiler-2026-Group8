@@ -1,0 +1,46 @@
+// Valid Zara program covering the Week 3 grammar
+int total = 0;
+float rate = 1.5;
+string label = "Zara";
+array int nums[5];
+stack float history;
+
+int add(int a, int b) {
+    int result = a + b;
+    return result;
+}
+
+float scale(float v) {
+    float total = v * rate;
+    return total;
+}
+
+void fill() {
+    int i;
+    for (i = 0; i < 5; i = i + 1) {
+        nums[i] = i * 2;
+    }
+}
+
+int countdown(int n) {
+    do {
+        n = n - 1;
+    } while (n > 0);
+    return n;
+}
+
+class Animal {
+    int legs;
+    int speak(int times) { return times * 2; }
+}
+
+class Dog extends Animal {
+    int bark() { return legs + 1; }
+}
+
+void main() {
+    Dog d = new Dog();
+    int x = add(3, 4);
+    history.push(2.5);
+    if (x == 7) { total = d.bark(); } else { total = -x; }
+}
