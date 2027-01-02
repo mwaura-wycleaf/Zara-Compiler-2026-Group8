@@ -212,3 +212,80 @@ def test_tac_result_input():
     result = generate_code(tac)
 
     assert "STORE x, R1" in result.instructions
+
+@pytest.mark.parametrize(
+    "operator, expected",
+    [
+        ("+", "ADD"),
+        ("-", "SUB"),
+        ("*", "MUL"),
+        ("/", "DIV"),
+        (">", "GT"),
+        ("<", "LT"),
+        (">=", "GTE"),
+        ("<=", "LTE"),
+        ("==", "EQ"),
+        ("!=", "NE"),
+        ("and", "AND"),
+        ("or", "OR"),
+    ],
+)
+def test_all_binary_operators(operator, expected):
+    tac = [
+        TACInstruction(
+            "binary",
+            result="t1",
+            arg1=10,
+            arg2=(operator, 5),
+        )
+    ]
+
+    result = generate_code(tac)
+
+    assert f"{expected} R1, 5" in result.instructions
+
+
+@pytest.mark.parametrize(
+    "operator, expected",
+    [
+        ("-", "NEG"),
+        ("+", "POS"),
+        ("!", "NOT"),
+        ("not", "NOT"),
+    ],
+)
+def test_all_unary_operators(operator, expected):
+    tac = [
+        TACInstruction(
+            "unary",
+            result="t1",
+            arg1=operator,
+            arg2=10,
+        )
+    ]
+
+    result = generate_code(tac)
+
+    assert f"{expected} R1" in result.instructions
+
+
+def test_empty_tac_input():
+    result = generate_code([])
+
+    assert result.instructions == []
+
+
+def test_generator_can_be_reused():
+    generator = CodeGenerator()
+
+    first = generator.generate([
+        TACInstruction("assign", result="x", arg1=10)
+    ])
+
+    second = generator.generate([
+        TACInstruction("assign", result="y", arg1=20)
+    ])
+
+    assert "STORE x, R1" in first.instructions
+    assert "STORE y, R1" in second.instructions
+    assert "STORE x, R1" not in second.instructions
