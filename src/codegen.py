@@ -173,6 +173,16 @@ class CodeGenerator:
         operator = instruction.arg1
         operand = instruction.arg2
 
+        if not isinstance(operator, str) or not operator:
+            raise CodeGenerationError(
+                "Invalid unary instruction: missing operator."
+            )
+
+        if operand is None:
+            raise CodeGenerationError(
+                "Invalid unary instruction: missing operand."
+            )
+        
         operations = {
             "-": "NEG",
             "+": "POS",

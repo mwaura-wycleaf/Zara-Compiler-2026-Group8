@@ -314,3 +314,25 @@ def test_binary_instruction_with_invalid_operands():
 
     with pytest.raises(CodeGenerationError):
         generator.translate_instruction(instruction)
+    
+def test_unary_instruction_missing_operator():
+    instruction = TACInstruction(
+        "unary",
+        result="t1",
+        arg1=None,
+        arg2="x"
+    )
+
+    with pytest.raises(CodeGenerationError, match="missing operator"):
+        CodeGenerator().translate_instruction(instruction)
+
+def test_unary_instruction_missing_operand():
+    instruction = TACInstruction(
+        "unary",
+        result="t1",
+        arg1="-",
+        arg2=None
+    )
+
+    with pytest.raises(CodeGenerationError, match="missing operand"):
+        CodeGenerator().translate_instruction(instruction)
