@@ -289,3 +289,14 @@ def test_generator_can_be_reused():
     assert "STORE x, R1" in first.instructions
     assert "STORE y, R1" in second.instructions
     assert "STORE x, R1" not in second.instructions
+def test_instruction_missing_required_field():
+    invalid_instruction = SimpleNamespace(
+        operation="assign",
+        result="x",
+        arg1="5"
+    )
+
+    generator = CodeGenerator()
+
+    with pytest.raises(CodeGenerationError, match="missing required fields"):
+        generator.translate_instruction(invalid_instruction)

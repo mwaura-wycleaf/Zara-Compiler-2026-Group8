@@ -8,6 +8,7 @@ Converts Three-Address Code (TAC) into educational pseudo-assembly.
 
 from dataclasses import dataclass, field
 from typing import Any
+from xml.sax import handler
 
 
 class CodeGenerationError(Exception):
@@ -29,12 +30,26 @@ class AssemblyResult:
 
 
 class CodeGenerator:
+    """Converts TAC instructions into educational pseudo-assembly."""
+
+    def __init__(self):
+        self.instructions = []
+        self.current_register = "R1"
+
+    def emit(self, instruction: str):
+        """Append one assembly instruction."""
+        self.instructions.append(instruction)
 
     def translate_instruction(self, instruction):
         """Translate one TAC instruction into pseudo-assembly."""
+        required_fields = ("operation", "result", "arg1", "arg2")
+
+        if not all(hasattr(instruction, field) for field in required_fields):
+            raise CodeGenerationError(
+                "Invalid TAC instruction: missing required fields."
+            )
 
         operation = instruction.operation
-
         handlers = {
             "declare": self.translate_declare,
             "assign": self.translate_assign,
@@ -55,7 +70,6 @@ class CodeGenerator:
         }
 
         handler = handlers.get(operation)
-
         if handler is None:
             raise CodeGenerationError(
                 f"Unsupported TAC operation: {operation}"
