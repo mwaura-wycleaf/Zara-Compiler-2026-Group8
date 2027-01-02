@@ -300,3 +300,17 @@ def test_instruction_missing_required_field():
 
     with pytest.raises(CodeGenerationError, match="missing required fields"):
         generator.translate_instruction(invalid_instruction)
+
+
+def test_binary_instruction_with_invalid_operands():
+    instruction = TACInstruction(
+        "binary",
+        result="t1",
+        arg1="a",
+        arg2=("+",)
+    )
+
+    generator = CodeGenerator()
+
+    with pytest.raises(CodeGenerationError):
+        generator.translate_instruction(instruction)

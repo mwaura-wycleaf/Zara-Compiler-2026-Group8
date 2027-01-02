@@ -129,6 +129,14 @@ class CodeGenerator:
     def translate_binary(self, instruction):
         """Translate binary arithmetic and comparison operations."""
 
+        if (
+            not isinstance(instruction.arg2, (tuple, list))
+            or len(instruction.arg2) != 2
+        ):
+            raise CodeGenerationError(
+                "Invalid binary instruction: expected an operator and right operand."
+            )
+
         operator, right_operand = instruction.arg2
 
         operations = {
@@ -184,17 +192,6 @@ class CodeGenerator:
         self.emit(
             f"STORE {instruction.result}, {self.current_register}"
         )
-
-
-    """Converts TAC instructions into educational pseudo-assembly."""
-
-    def __init__(self):
-        self.instructions = []
-        self.current_register = "R1"
-
-    def emit(self, instruction: str):
-        """Append one assembly instruction."""
-        self.instructions.append(instruction)
 
     def generate(self, tac_result: Any) -> AssemblyResult:
         """Generate assembly from a TACResult or TAC instruction list."""
