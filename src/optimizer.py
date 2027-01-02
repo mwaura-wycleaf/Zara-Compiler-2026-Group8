@@ -163,11 +163,72 @@ class Optimizer:
 
         return optimized
 
+    @staticmethod
+    def _remove_redundant_assignments(instructions: list) -> list:
+        """Remove assignments overwritten before being read in straight-line code."""
+
+        pending = {}
+        removed = set()
+        pure_operations = {"assign", "binary", "unary"}
+
+        def is_temporary(value):
+            return (
+                isinstance(value, str)
+                and value.startswith("t")
+                and value[1:].isdigit()
+            )
+
+        for index, instruction in enumerate(instructions):
+            operation = instruction.operation
+            result = instruction.result
+
+            if operation == "assign":
+                operands = [instruction.arg1]
+            elif operation == "binary":
+                operands = [instruction.arg1, instruction.arg2[1]]
+            elif operation == "unary":
+                operands = [instruction.arg2]
+            else:
+                operands = [instruction.arg1, instruction.arg2]
+
+            # A read makes the pending assignment necessary.
+            for operand in operands:
+                if isinstance(operand, str):
+                    pending.pop(operand, None)
+
+            if (
+                operation == "assign"
+                and isinstance(result, str)
+                and not is_temporary(result)
+            ):
+                previous = pending.get(result)
+
+                if previous is not None:
+                    removed.add(previous)
+
+                pending[result] = index
+
+            elif operation not in pure_operations:
+                # Do not optimize across control flow or side effects.
+                pending.clear()
+
+            elif (
+                operation in {"binary", "unary"}
+                and isinstance(result, str)
+            ):
+                pending.pop(result, None)
+
+        return [
+            instruction
+            for index, instruction in enumerate(instructions)
+            if index not in removed
+        ]
 
     @staticmethod
     def _dead_code_elimination(instructions: list) -> list:
         """Remove unused temporary assignments and pure computations."""
 
+        instructions = Optimizer._remove_redundant_assignments(instructions)
         live_variables = set()
         optimized = []
 

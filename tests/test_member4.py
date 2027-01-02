@@ -292,3 +292,62 @@ def test_dead_code_elimination_preserves_loop_variable_updates():
     )
 
     assert update is not None
+
+def test_dead_code_elimination_preserves_branch_assignments():
+    instructions = [
+        MockInstruction("if_false", "L1", "condition"),
+        MockInstruction("assign", "x", 10),
+        MockInstruction("goto", "L2"),
+        MockInstruction("label", "L1"),
+        MockInstruction("assign", "x", 20),
+        MockInstruction("label", "L2"),
+        MockInstruction("print", arg1="x"),
+    ]
+
+    result = Optimizer._dead_code_elimination(instructions)
+
+    assignments = [
+        instruction
+        for instruction in result
+        if instruction.operation == "assign"
+        and instruction.result == "x"
+    ]
+
+    assert len(assignments) == 2
+def test_dead_code_elimination_removes_overwritten_variable_assignment():
+    instructions = [
+        MockInstruction("assign", "x", 10),
+        MockInstruction("assign", "x", 20),
+        MockInstruction("print", arg1="x"),
+    ]
+
+    result = Optimizer._dead_code_elimination(instructions)
+
+    assignments = [
+        instruction
+        for instruction in result
+        if instruction.operation == "assign"
+        and instruction.result == "x"
+    ]
+
+    assert len(assignments) == 1
+    assert assignments[0].arg1 == 20
+
+
+def test_dead_code_elimination_preserves_assignment_used_before_overwrite():
+    instructions = [
+        MockInstruction("assign", "x", 10),
+        MockInstruction("print", arg1="x"),
+        MockInstruction("assign", "x", 20),
+    ]
+
+    result = Optimizer._dead_code_elimination(instructions)
+
+    assignments = [
+        instruction
+        for instruction in result
+        if instruction.operation == "assign"
+        and instruction.result == "x"
+    ]
+
+    assert len(assignments) == 2
