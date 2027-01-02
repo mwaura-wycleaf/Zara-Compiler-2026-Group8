@@ -357,3 +357,23 @@ def test_void_function_call_missing_name():
 
     with pytest.raises(CodeGenerationError, match="missing function name"):
         CodeGenerator().translate_instruction(instruction)
+
+def test_array_instruction_missing_name():
+    instruction = TACInstruction(
+        "array",
+        result=None,
+        arg1=5
+    )
+
+    with pytest.raises(CodeGenerationError, match="missing array name"):
+        CodeGenerator().translate_instruction(instruction)
+
+def test_array_instruction_missing_size():
+    instruction = TACInstruction(
+        "array",
+        result="numbers",
+        arg1=None
+    )
+
+    with pytest.raises(CodeGenerationError, match="missing array size"):
+        CodeGenerator().translate_instruction(instruction)

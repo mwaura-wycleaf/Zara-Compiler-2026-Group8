@@ -124,6 +124,18 @@ class CodeGenerator:
         self.emit("RET")
 
     def translate_array(self, instruction):
+        if not isinstance(instruction.result, str) or not instruction.result:
+            raise CodeGenerationError(
+                "Invalid array instruction: missing array name."
+            )
+
+        if instruction.arg1 is None:
+            raise CodeGenerationError(
+                "Invalid array instruction: missing array size."
+            )
+
+        self.emit(f"ALLOC_ARRAY {instruction.result}, [{instruction.arg1}]")
+    
         self.emit(f"ALLOC_ARRAY {instruction.result}, [{instruction.arg1}]")
 
     def translate_function(self, instruction):
