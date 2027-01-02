@@ -102,10 +102,20 @@ class CodeGenerator:
         self.emit(f"PUSH {instruction.arg1}")
 
     def translate_call(self, instruction):
+        if not isinstance(instruction.arg1, str) or not instruction.arg1:
+            raise CodeGenerationError(
+                "Invalid function call: missing function name."
+            )
+
         self.emit(f"CALL {instruction.arg1}, {instruction.arg2}")
         self.emit(f"STORE {instruction.result}, R0")
 
     def translate_call_void(self, instruction):
+        if not isinstance(instruction.arg1, str) or not instruction.arg1:
+            raise CodeGenerationError(
+                "Invalid function call: missing function name."
+            )
+
         self.emit(f"CALL {instruction.arg1}, {instruction.arg2}")
 
     def translate_return(self, instruction):

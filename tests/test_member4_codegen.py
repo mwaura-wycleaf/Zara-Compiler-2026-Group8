@@ -336,3 +336,24 @@ def test_unary_instruction_missing_operand():
 
     with pytest.raises(CodeGenerationError, match="missing operand"):
         CodeGenerator().translate_instruction(instruction)
+
+def test_function_call_missing_name():
+    instruction = TACInstruction(
+        "call",
+        result="t1",
+        arg1=None,
+        arg2=2
+    )
+
+    with pytest.raises(CodeGenerationError, match="missing function name"):
+        CodeGenerator().translate_instruction(instruction)
+
+def test_void_function_call_missing_name():
+    instruction = TACInstruction(
+        "call_void",
+        arg1="",
+        arg2=1
+    )
+
+    with pytest.raises(CodeGenerationError, match="missing function name"):
+        CodeGenerator().translate_instruction(instruction)
